@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Sales Document — ASMR WeGlobal</title>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#f5f6f8;--surface:#fff;--border:#e2e4e9;
+    --text:#1a1d23;--muted:#7a7f8e;--secondary:#4b5060;
+    --primary:#2563eb;--primary-light:#eff4ff;
+    --green:#16a34a;--green-bg:#dcfce7;--green-text:#15803d;
+    --red:#dc2626;--red-bg:#fee2e2;--red-text:#b91c1c;
+    --blue-bg:#dbeafe;--blue-text:#1d4ed8;
+    --amber-bg:#fef3c7;--amber-text:#92400e;
+    --hover:#f8f9fb;--r:6px;--rs:4px;
+  }
+  body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;min-width:960px}
+
+  /* tabs */
+  .tabs-bar{background:var(--surface);border-bottom:.5px solid var(--border);padding:0 20px;position:sticky;top:0;z-index:20}
+  .tabs-inner{max-width:1600px;margin:0 auto;display:flex}
+  .tab-btn{padding:13px 20px;font-size:13.5px;font-weight:500;color:var(--muted);background:none;border:none;border-bottom:2px solid transparent;cursor:pointer;transition:color .15s,border-color .15s;margin-bottom:-.5px}
+  .tab-btn:hover{color:var(--text)}
+  .tab-btn.active{color:var(--primary);border-bottom-color:var(--primary)}
+
+  /* views */
+  .view-panel{display:none}
+  .view-panel.active{display:block}
+  .page{max-width:1600px;margin:0 auto;padding:24px 20px 40px}
+
+  /* header */
+  .page-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;gap:12px}
+  .page-header-left{display:flex;align-items:center;gap:16px}
+  .page-title{font-size:20px;font-weight:700}
+  .btn{display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:var(--r);font-size:13px;font-weight:500;cursor:pointer;border:.5px solid var(--border);background:var(--surface);color:var(--text);transition:background .12s;white-space:nowrap;line-height:1.4}
+  .btn:hover{background:var(--hover)}
+  .btn-month{background:var(--primary-light);border-color:#bfdbfe;color:var(--primary)}
+  .btn-month:hover{background:#dbeafe}
+  .btn svg{flex-shrink:0}
+
+  /* metrics */
+  .metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+  .metric-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);padding:16px 18px}
+  .metric-label{font-size:12px;color:var(--muted);font-weight:500;margin-bottom:6px;letter-spacing:.02em}
+  .metric-value{font-size:22px;font-weight:700;line-height:1.2}
+  .metric-value.green{color:var(--green)}
+  .metric-value.red{color:var(--red)}
+
+  /* filters */
+  .filters{display:flex;align-items:center;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+  .filter-select,.filter-input{height:34px;padding:0 10px;border:.5px solid var(--border);border-radius:var(--rs);background:var(--surface);color:var(--text);font-size:13px;outline:none;transition:border-color .12s}
+  .filter-select{cursor:pointer}
+  .filter-select:focus,.filter-input:focus{border-color:var(--primary)}
+  .filter-input{width:210px}
+  .filter-input::placeholder{color:var(--muted)}
+
+  /* SD table */
+  .table-card{background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);overflow:hidden}
+  .sd-table{width:100%;border-collapse:collapse;font-size:13px}
+  .sd-table thead th{background:#f9fafb;border-bottom:.5px solid var(--border);padding:10px 14px;text-align:left;font-size:11px;font-weight:600;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;position:sticky;top:42px;z-index:2}
+  .sd-table thead th.r{text-align:right}
+  .sd-table tbody tr{border-bottom:.5px solid var(--border);transition:background .08s}
+  .sd-table tbody tr:last-child{border-bottom:none}
+  .sd-table tbody tr:hover{background:var(--hover)}
+  .sd-table tbody td{padding:10px 14px;vertical-align:middle}
+  .sd-table tbody td.r{text-align:right}
+  .cell-date{color:var(--secondary);white-space:nowrap;font-variant-numeric:tabular-nums;font-size:12.5px}
+  .cell-id a{color:var(--primary);text-decoration:none;font-weight:500;font-size:12.5px}
+  .cell-id a:hover{text-decoration:underline}
+  .cell-name{font-weight:500}
+  .cell-mgr{color:var(--secondary)}
+  .cell-method{color:var(--secondary);white-space:nowrap}
+  .cell-amt{font-variant-numeric:tabular-nums;white-space:nowrap;font-weight:600}
+  .cell-amt.neg{color:var(--red)}
+  .cell-src{color:var(--secondary);font-size:12.5px}
+  .cell-src.empty{color:var(--muted);font-style:italic}
+  .cell-notes{font-size:12px;max-width:260px;overflow:hidden}
+  .notes-link{color:var(--primary);text-decoration:none;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+  .notes-link:hover{text-decoration:underline}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:600;line-height:1.6;white-space:nowrap}
+  .badge-green{background:var(--green-bg);color:var(--green-text)}
+  .badge-blue{background:var(--blue-bg);color:var(--blue-text)}
+  .badge-amber{background:var(--amber-bg);color:var(--amber-text)}
+  .badge-red{background:var(--red-bg);color:var(--red-text)}
+  .pagination{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;border-top:.5px solid var(--border);background:#fafbfc}
+  .pag-info{font-size:12.5px;color:var(--muted)}
+  .pag-ctrl{display:flex;align-items:center;gap:8px}
+  .btn-page{padding:5px 12px;border:.5px solid var(--border);border-radius:var(--rs);background:var(--surface);font-size:12.5px;font-weight:500;cursor:pointer;color:var(--text);transition:background .1s}
+  .btn-page:hover:not(:disabled){background:var(--hover)}
+  .btn-page:disabled{opacity:.4;cursor:not-allowed}
+  .pag-ind{font-size:12.5px;color:var(--secondary)}
+  .empty-state{padding:40px 0;text-align:center;color:var(--muted);font-size:13px}
+
+  /* ZP section headers */
+  .section-hdr{font-size:15px;font-weight:700;color:var(--text);padding:20px 0 10px;border-bottom:1.5px solid var(--border);margin-bottom:14px}
+  .section-hdr:first-of-type{padding-top:0}
+
+  /* ZP tables */
+  .zp-wrap{overflow-x:auto;background:var(--surface);border:.5px solid var(--border);border-radius:var(--r);margin-bottom:32px}
+  .zp-tbl{width:max-content;min-width:100%;border-collapse:collapse;font-size:12.5px}
+  .zp-tbl thead th{background:#f9fafb;border-bottom:.5px solid var(--border);padding:9px 12px;text-align:left;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.05em;text-transform:uppercase;white-space:nowrap;position:sticky;top:42px;z-index:2}
+  .zp-tbl thead th.r{text-align:right}
+  .zp-tbl thead th.c{text-align:center}
+  .zp-tbl tbody tr{border-bottom:.5px solid var(--border)}
+  .zp-tbl tbody tr:last-child{border-bottom:none}
+  .zp-tbl tbody tr:not(.zp-gh):hover{background:var(--hover)}
+  .zp-tbl td{padding:9px 12px;vertical-align:middle;white-space:nowrap}
+  .zp-tbl td.r{text-align:right;font-variant-numeric:tabular-nums}
+  .zp-tbl td.c{text-align:center}
+  .zm{color:var(--muted)}
+  .zb{font-weight:700}
+  .zneg{color:var(--red)}
+  .zp-gh{background:#B2EBF2}
+  .zp-gh td{font-weight:700;font-size:12px;padding:8px 12px}
+  .zp-vozvrat{background:#fff8f8}
+  .zp-vozvrat td{color:var(--red)}
+  .zp-inp{-webkit-appearance:none;appearance:none;background:transparent;border:none;border-bottom:1.5px dashed transparent;text-align:right;width:100%;min-width:72px;font-family:inherit;font-size:12.5px;font-variant-numeric:tabular-nums;color:var(--text);outline:none;padding:2px 0}
+  .zp-inp:hover{border-bottom-color:#d1d5db}
+  .zp-inp:focus{border-bottom-color:var(--primary);background:rgba(37,99,235,.04);border-radius:2px}
+  .zp-inp::placeholder{color:var(--muted)}
+
+  @media(max-width:1100px){.metrics{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+
+<div class="tabs-bar">
+  <div class="tabs-inner">
+    <button class="tab-btn active" data-target="view-sd">Sales document</button>
+    <button class="tab-btn" data-target="view-zp">Продажи</button>
+  </div>
+</div>
+
+<!-- ══════════  SD VIEW  ══════════ -->
+<div id="view-sd" class="view-panel active">
+<div class="page">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1 class="page-title">Sales document</h1>
+      <button class="btn btn-month">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="1.5" stroke="#2563eb" stroke-width="1.2"/><path d="M5 1.5V4M11 1.5V4" stroke="#2563eb" stroke-width="1.2" stroke-linecap="round"/><path d="M2 6.5H14" stroke="#2563eb" stroke-width="1.2"/></svg>
+        Апрель 2026
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 4.5L6 7.5L9 4.5" stroke="#2563eb" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <button class="btn">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 10.5v2.5a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5v-2.5" stroke="#4b5060" stroke-width="1.2" stroke-linecap="round"/><path d="M8 2v8M5.5 7.5L8 10l2.5-2.5" stroke="#4b5060" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Экспорт CSV
+    </button>
+  </div>
+
+  <div class="metrics">
+    <div class="metric-card"><div class="metric-label">Всего поступлений</div><div class="metric-value">142 380 000 ₸</div></div>
+    <div class="metric-card"><div class="metric-label">Продажи</div><div class="metric-value green">+138 920 000 ₸</div></div>
+    <div class="metric-card"><div class="metric-label">Возвраты</div><div class="metric-value red">−2 540 000 ₸</div></div>
+    <div class="metric-card"><div class="metric-label">Транзакций</div><div class="metric-value">847</div></div>
+  </div>
+
+  <div class="filters">
+    <select class="filter-select" id="filterType">
+      <option value="">Все типы</option><option>Продажа</option><option>Предоплата</option><option>Доплата</option><option>Возврат</option>
+    </select>
+    <select class="filter-select" id="filterManager">
+      <option value="">Все менеджеры</option>
+      <option>Алима</option><option>Рабига</option><option>Адильхан</option><option>Еділ</option>
+      <option>Абай</option><option>Акторгын</option><option>Жадыра</option><option>Данил</option><option>Рауан</option>
+    </select>
+    <select class="filter-select" id="filterMethod">
+      <option value="">Все методы</option>
+      <option>Kaspi pay</option><option>Kaspi QR</option><option>Kaspi kredit</option>
+      <option>Halyk</option><option>Halyk kredit</option><option>Halyk POS</option><option>Cash</option><option>Перевод</option>
+    </select>
+    <select class="filter-select" id="filterSource">
+      <option value="">Все источники</option>
+      <option>мастер класс 10 класс / live</option><option>мастер класс 9 класс</option>
+      <option>road to NU 9-10 cl IELTS / NU продажа</option><option>АСТАНА OFF CAMP</option>
+      <option>СЕКРЕТЫ КЕЙСОВ NUET 200+</option><option>NU QUEST</option><option>Level up марафон</option>
+      <option>ҚАРАҒАНДЫ OFF CAMP</option><option>ПРОФОРИЕНТАЦИЯ НУ</option><option>Родители эфир</option>
+      <option>Алматы офф кэмп</option><option>Skill test NUET</option><option>Skill test SAT</option><option>Major</option>
+    </select>
+    <input class="filter-input" id="filterSearch" type="text" placeholder="Поиск по клиенту…">
+  </div>
+
+  <div class="table-card">
+    <table class="sd-table">
+      <thead>
+        <tr>
+          <th>Дата</th><th>Айди заказа</th><th>ФИО клиента</th><th>Менеджер</th><th>Тип</th>
+          <th class="r">Сумма</th><th>Метод оплаты</th><th>Источник продажи</th><th>Примечания</th>
+        </tr>
+      </thead>
+      <tbody id="sdBody"></tbody>
+    </table>
+    <div class="pagination">
+      <span class="pag-info" id="pagInfo"></span>
+      <div class="pag-ctrl">
+        <button class="btn-page" id="btnPrev">← Назад</button>
+        <span class="pag-ind" id="pagInd"></span>
+        <button class="btn-page" id="btnNext">Вперёд →</button>
+      </div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- ══════════  ZP VIEW  ══════════ -->
+<div id="view-zp" class="view-panel">
+<div class="page" style="max-width:none">
+  <div class="page-header">
+    <div class="page-header-left">
+      <h1 class="page-title">Продажи</h1>
+      <button class="btn btn-month">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><rect x="2" y="3" width="12" height="11" rx="1.5" stroke="#2563eb" stroke-width="1.2"/><path d="M5 1.5V4M11 1.5V4" stroke="#2563eb" stroke-width="1.2" stroke-linecap="round"/><path d="M2 6.5H14" stroke="#2563eb" stroke-width="1.2"/></svg>
+        Апрель 2026
+        <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M3 4.5L6 7.5L9 4.5" stroke="#2563eb" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+    <button class="btn">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none"><path d="M3 10.5v2.5a.5.5 0 0 0 .5.5h9a.5.5 0 0 0 .5-.5v-2.5" stroke="#4b5060" stroke-width="1.2" stroke-linecap="round"/><path d="M8 2v8M5.5 7.5L8 10l2.5-2.5" stroke="#4b5060" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Экспорт CSV
+    </button>
+  </div>
+
+  <div class="section-hdr">Продажи по методам оплаты</div>
+  <div class="zp-wrap">
+    <table class="zp-tbl">
+      <thead>
+        <tr>
+          <th style="min-width:36px">№</th>
+          <th style="min-width:110px">Менеджер</th>
+          <th class="c" style="min-width:48px">Ур.</th>
+          <th class="r" style="min-width:100px">Kaspi pay</th>
+          <th class="r" style="min-width:90px">Kaspi QR</th>
+          <th class="r" style="min-width:110px">Kaspi kredit</th>
+          <th class="r" style="min-width:90px">Halyk</th>
+          <th class="r" style="min-width:100px">Halyk kredit</th>
+          <th class="r" style="min-width:90px">Halyk POS</th>
+          <th class="r" style="min-width:110px">Итого</th>
+          <th class="r" style="min-width:110px">План</th>
+          <th class="r" style="min-width:85px">% плана</th>
+        </tr>
+      </thead>
+      <tbody id="t1-body"></tbody>
+    </table>
+  </div>
+
+  <div class="section-hdr">Расчёт ЗП</div>
+  <div class="zp-wrap">
+    <table class="zp-tbl">
+      <thead>
+        <tr>
+          <th style="min-width:36px">№</th>
+          <th style="min-width:110px">Менеджер</th>
+          <th class="c" style="min-width:48px">Ур.</th>
+          <th class="r" style="min-width:100px">Kaspi pay</th>
+          <th class="r" style="min-width:90px">Kaspi QR</th>
+          <th class="r" style="min-width:110px">Kaspi kredit</th>
+          <th class="r" style="min-width:100px">Halyk kredit</th>
+          <th class="r" style="min-width:90px">Halyk POS</th>
+          <th class="r" style="min-width:90px">Перевод</th>
+          <th class="r" style="min-width:110px">Итого</th>
+          <th class="r" style="min-width:90px">Бонусы</th>
+          <th class="r" style="min-width:80px">Проценты</th>
+          <th class="r" style="min-width:95px">Оклад</th>
+          <th class="r" style="min-width:85px">Штрафы</th>
+          <th class="r" style="min-width:110px">Основная ЗП</th>
+          <th class="r" style="min-width:110px">Итого ЗП</th>
+        </tr>
+      </thead>
+      <tbody id="t2-body"></tbody>
+    </table>
+  </div>
+</div>
+</div>
+
+<script>
+/* ── Tab switch ── */
+document.querySelectorAll('.tab-btn').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('.tab-btn').forEach(x => x.classList.remove('active'));
+  document.querySelectorAll('.view-panel').forEach(x => x.classList.remove('active'));
+  b.classList.add('active');
+  document.getElementById(b.dataset.target).classList.add('active');
+}));
+
+/* ══════════  SD  ══════════ */
+const BADGE = {Продажа:'badge-green',Предоплата:'badge-blue',Доплата:'badge-amber',Возврат:'badge-red'};
+const AMO = id => `https://weglobaleducation.amocrm.ru/imbox/103850/leads/detail/${id}?t=1776944473.147&filter%5Bstatus%5D%5B%5D=opened&filter%5Bresponsible%5D=12193982`;
+
+const SD_ROWS = [
+  {date:'23.04.2026',orderId:'1ee8c8',student:'Ерсултан Канат',       mgr:'Алима',    type:'Продажа',    method:'Kaspi kredit',amount:750000, source:'СЕКРЕТЫ КЕЙСОВ NUET 200+',         notes:AMO('59203089')},
+  {date:'23.04.2026',orderId:'1ee2de',student:'Арлан Абаев',           mgr:'Рабига',   type:'Предоплата', method:'Kaspi pay',   amount:5000,   source:'мастер класс 10 класс / live',     notes:AMO('59187432')},
+  {date:'22.04.2026',orderId:'cc32e2',student:'Ажар Абайдуллина',      mgr:'Адильхан', type:'Продажа',    method:'Kaspi kredit',amount:750000, source:'NU QUEST',                         notes:AMO('59174651')},
+  {date:'22.04.2026',orderId:'cc2fbf',student:'Альзар Сыздыков',       mgr:'Еділ',     type:'Продажа',    method:'Halyk kredit',amount:630000, source:'Skill test SAT',                   notes:AMO('59162038')},
+  {date:'22.04.2026',orderId:'cc28a3',student:'Ақбота Болат',          mgr:'Абай',     type:'Продажа',    method:'Kaspi kredit',amount:550000, source:'road to NU 9-10 cl IELTS / NU продажа',notes:AMO('59149275')},
+  {date:'21.04.2026',orderId:'cc2806',student:'Искандер Кадыров',      mgr:'Акторгын', type:'Продажа',    method:'Halyk kredit',amount:1029000,source:'АСТАНА OFF CAMP',                  notes:AMO('59138904')},
+  {date:'22.04.2026',orderId:'cc10f8',student:'Арман Нурмагамбетов',   mgr:'Жадыра',   type:'Предоплата', method:'Cash',        amount:7500,   source:'мастер класс 9 класс',             notes:AMO('59127341')},
+  {date:'22.04.2026',orderId:'0d40be',student:'Асанали Сахвалиев',     mgr:'Данил',    type:'Продажа',    method:'Kaspi pay',   amount:550000, source:'Major',                            notes:AMO('59115689')},
+  {date:'21.04.2026',orderId:'e49cbd',student:'Асема Тағамбаева',      mgr:'Рауан',    type:'Продажа',    method:'Halyk kredit',amount:1029000,source:'Level up марафон',                 notes:AMO('59104827')},
+  {date:'21.04.2026',orderId:'e49966',student:'Калихан Ербулат',       mgr:'Алима',    type:'Доплата',    method:'Kaspi QR',    amount:550000, source:'Skill test NUET',                  notes:AMO('59093156')},
+  {date:'20.04.2026',orderId:'0d83d6',student:'Аянат Қарабалиева',     mgr:'Рабига',   type:'Предоплата', method:'Перевод',     amount:5000,   source:'ПРОФОРИЕНТАЦИЯ НУ',                notes:AMO('59081743')},
+  {date:'21.04.2026',orderId:'31e34a',student:'Лейла Асқар',           mgr:'Адильхан', type:'Продажа',    method:'Halyk POS',   amount:399000, source:'Родители эфир',                    notes:AMO('59070382')},
+  {date:'20.04.2026',orderId:'31dcc0',student:'Арнау Жармухамедов',    mgr:'Еділ',     type:'Предоплата', method:'Kaspi kredit',amount:10000,  source:'ҚАРАҒАНДЫ OFF CAMP',               notes:AMO('59058914')},
+  {date:'19.04.2026',orderId:'31d432',student:'Аруана Еркінбекова',    mgr:'Абай',     type:'Продажа',    method:'Kaspi kredit',amount:709000, source:'Алматы офф кэмп',                  notes:AMO('59047263')},
+  {date:'20.04.2026',orderId:'31d257',student:'Дания Ондасын',         mgr:'Акторгын', type:'Продажа',    method:'Halyk kredit',amount:1190000,source:'АСТАНА OFF CAMP',                  notes:AMO('59035891')},
+  {date:'20.04.2026',orderId:'31d066',student:'Жанислам Исабек',       mgr:'Жадыра',   type:'Продажа',    method:'Kaspi kredit',amount:899000, source:'NU QUEST',                         notes:AMO('59024137')},
+  {date:'20.04.2026',orderId:'31c83c',student:'Аққарқын Зайргелді',    mgr:'Данил',    type:'Предоплата', method:'Cash',        amount:5000,   source:'мастер класс 10 класс / live',     notes:AMO('59012584')},
+  {date:'20.04.2026',orderId:'31b705',student:'Зарина Рысбек',         mgr:'Рауан',    type:'Продажа',    method:'Halyk kredit',amount:990000, source:'road to NU 9-10 cl IELTS / NU продажа',notes:AMO('59001349')},
+  {date:'20.04.2026',orderId:'aa4769',student:'Даяна Жакупова',        mgr:'Алима',    type:'Продажа',    method:'Kaspi kredit',amount:689000, source:'СЕКРЕТЫ КЕЙСОВ NUET 200+',         notes:AMO('58990726')},
+  {date:'20.04.2026',orderId:'aa3545',student:'Нурила Атабай',         mgr:'Рабига',   type:'Продажа',    method:'Kaspi kredit',amount:990000, source:'Skill test NUET',                  notes:AMO('58979183')},
+  {date:'18.04.2026',orderId:'b21f44',student:'Алмас Жақсылықов',      mgr:'Адильхан', type:'Возврат',    method:'Перевод',     amount:450000, source:'Level up марафон',                 notes:AMO('58967542')},
+  {date:'17.04.2026',orderId:'b1d092',student:'Дина Бектемісова',      mgr:'Еділ',     type:'Доплата',    method:'Cash',        amount:180000, source:'Major',                            notes:AMO('58955918')},
+  {date:'15.04.2026',orderId:'a9c318',student:'Рустем Нұрмаханов',     mgr:'Абай',     type:'Предоплата', method:'Kaspi QR',    amount:7500,   source:'мастер класс 9 класс',             notes:AMO('58944371')},
+  {date:'14.04.2026',orderId:'a7e251',student:'Арай Сейітқали',        mgr:'Акторгын', type:'Продажа',    method:'Halyk',       amount:420000, source:'ПРОФОРИЕНТАЦИЯ НУ',                notes:AMO('58932805')},
+  {date:'12.04.2026',orderId:'a4b870',student:'Сандуғаш Ерланова',     mgr:'Жадыра',   type:'Доплата',    method:'Kaspi kredit',amount:225000, source:'Родители эфир',                    notes:AMO('58921264')},
+  {date:'11.04.2026',orderId:'a2d34f',student:'Гүлнар Төлеутова',      mgr:'Данил',    type:'Продажа',    method:'Halyk kredit',amount:600000, source:'Алматы офф кэмп',                  notes:AMO('58909637')},
+  {date:'10.04.2026',orderId:'9fe812',student:'Айбек Мамбетов',        mgr:'Рауан',    type:'Возврат',    method:'Перевод',     amount:350000, source:'ҚАРАҒАНДЫ OFF CAMP',               notes:AMO('58898042')},
+  {date:'09.04.2026',orderId:'9d4c71',student:'Камила Жанбекова',      mgr:'Алима',    type:'Предоплата', method:'Cash',        amount:5000,   source:'Skill test SAT',                   notes:AMO('58886519')},
+];
+
+const SD_PAGE = 10;
+let sdPage = 1, sdFiltered = [];
+
+function fmtTenge(n) { return n.toLocaleString('ru-RU').replace(/,/g,'\u00a0') + '\u00a0₸'; }
+
+function sdFilter() {
+  const ty = document.getElementById('filterType').value;
+  const mg = document.getElementById('filterManager').value;
+  const me = document.getElementById('filterMethod').value;
+  const sr = document.getElementById('filterSource').value;
+  const sq = document.getElementById('filterSearch').value.trim().toLowerCase();
+  sdFiltered = SD_ROWS.filter(r =>
+    (!ty||r.type===ty)&&(!mg||r.mgr===mg)&&(!me||r.method===me)&&(!sr||r.source===sr)&&(!sq||r.student.toLowerCase().includes(sq))
+  );
+  sdPage = 1; sdRender();
+}
+function sdRender() {
+  const tot = sdFiltered.length, s = (sdPage-1)*SD_PAGE, e = Math.min(s+SD_PAGE,tot), tp = Math.max(1,Math.ceil(tot/SD_PAGE));
+  const pg = sdFiltered.slice(s,e);
+  const tbody = document.getElementById('sdBody');
+  if (!pg.length) { tbody.innerHTML=`<tr><td colspan="9" class="empty-state">Транзакции не найдены</td></tr>`; }
+  else {
+    tbody.innerHTML = pg.map(r => {
+      const isR = r.type==='Возврат';
+      return `<tr>
+        <td class="cell-date">${r.date}</td>
+        <td class="cell-id"><a href="#">#${r.orderId}</a></td>
+        <td class="cell-name">${r.student}</td>
+        <td class="cell-mgr">${r.mgr}</td>
+        <td><span class="badge ${BADGE[r.type]}">${r.type}</span></td>
+        <td class="r"><span class="cell-amt${isR?' neg':''}">${isR?'−':''}${fmtTenge(r.amount)}</span></td>
+        <td class="cell-method">${r.method}</td>
+        <td>${r.source?`<span class="cell-src">${r.source}</span>`:`<span class="cell-src empty">—</span>`}</td>
+        <td class="cell-notes">${r.notes?`<a href="${r.notes}" target="_blank" rel="noopener" class="notes-link">${r.notes}</a>`:''}</td>
+      </tr>`;
+    }).join('');
+  }
+  document.getElementById('pagInfo').textContent = tot===0?'Нет транзакций':`Показано ${s+1}–${e} из ${tot} транзакций`;
+  document.getElementById('pagInd').textContent = `${sdPage} / ${tp}`;
+  document.getElementById('btnPrev').disabled = sdPage<=1;
+  document.getElementById('btnNext').disabled = sdPage>=tp;
+}
+['filterType','filterManager','filterMethod','filterSource'].forEach(id=>document.getElementById(id).addEventListener('change',sdFilter));
+document.getElementById('filterSearch').addEventListener('input',sdFilter);
+document.getElementById('btnPrev').addEventListener('click',()=>{if(sdPage>1){sdPage--;sdRender();}});
+document.getElementById('btnNext').addEventListener('click',()=>{const tp=Math.ceil(sdFiltered.length/SD_PAGE);if(sdPage<tp){sdPage++;sdRender();}});
+sdFiltered=[...SD_ROWS]; sdRender();
+
+/* ══════════  ZP  ══════════ */
+
+/* gross amounts */
+const ZP = [
+  {id:'alima',    group:'Тимлиды',    name:'Алима',    lv:3, kp:660900,  kq:0,      kk:5658000,  hy:945000,  hk:0,       hp:0, tr:0, plan:8000000,  bon:0,okl:0,sht:0},
+  {id:'rabiga',   group:'Тимлиды',    name:'Рабига',   lv:3, kp:2023500, kq:0,      kk:6149000,  hy:256333,  hk:884000,  hp:0, tr:0, plan:8000000,  bon:0,okl:0,sht:0},
+  {id:'shuga',    group:'Тимлиды',    name:'Шуга',     lv:2, kp:1037000, kq:0,      kk:2432000,  hy:0,       hk:0,       hp:0, tr:0, plan:6500000,  bon:0,okl:0,sht:0},
+  {id:'aktorgun', group:'Тимлиды',    name:'Акторгын', lv:3, kp:2903333, kq:0,      kk:4020000,  hy:0,       hk:0,       hp:0, tr:0, plan:8000000,  bon:0,okl:0,sht:0},
+  {id:'aldiyar',  group:'Оформители', name:'Алдияр',   lv:4, kp:889950,  kq:0,      kk:12240000, hy:86500,   hk:442000,  hp:0, tr:0, plan:11500000, bon:0,okl:0,sht:0},
+  {id:'edil',     group:'Оформители', name:'Еділ',     lv:4, kp:2260000, kq:0,      kk:10941000, hy:0,       hk:550000,  hp:0, tr:0, plan:12000000, bon:0,okl:0,sht:0},
+  {id:'adilkhan', group:'Оформители', name:'Адильхан', lv:4, kp:177333,  kq:0,      kk:10305000, hy:0,       hk:1185000, hp:0, tr:0, plan:8000000,  bon:0,okl:0,sht:0},
+  {id:'ualikhan', group:'Менеджера',  name:'Уалихан',  lv:3, kp:1031000, kq:0,      kk:1935500,  hy:170000,  hk:442000,  hp:0, tr:0, plan:7500000,  bon:0,okl:0,sht:0},
+  {id:'zhadyra',  group:'Менеджера',  name:'Жадыра',   lv:3, kp:1762500, kq:0,      kk:6949500,  hy:889000,  hk:0,       hp:0, tr:0, plan:8000000,  bon:0,okl:0,sht:0},
+  {id:'abai',     group:'Менеджера',  name:'Абай',     lv:3, kp:3183000, kq:0,      kk:2879000,  hy:519000,  hk:0,       hp:0, tr:0, plan:8000000,  bon:0,okl:0,sht:0},
+  {id:'ulykbek',  group:'Менеджера',  name:'Улыкбек',  lv:3, kp:796500,  kq:0,      kk:2695000,  hy:0,       hk:0,       hp:0, tr:0, plan:7500000,  bon:0,okl:0,sht:0},
+  {id:'danil',    group:'Менеджера',  name:'Данил',    lv:3, kp:1228700, kq:0,      kk:7523000,  hy:50000,   hk:395000,  hp:0, tr:0, plan:8000000,  bon:0,okl:0,sht:0},
+  {id:'rauan',    group:'Менеджера',  name:'Рауан',    lv:2, kp:112950,  kq:0,      kk:4888500,  hy:401500,  hk:442000,  hp:0, tr:0, plan:6000000,  bon:0,okl:0,sht:0},
+  {id:'sanzhar',  group:'Менеджера',  name:'Санжар',   lv:2, kp:787600,  kq:0,      kk:2454500,  hy:0,       hk:442000,  hp:0, tr:0, plan:6000000,  bon:0,okl:0,sht:0},
+  {id:'bakdaulet',group:'Менеджера',  name:'Бакдаулет',lv:2, kp:671000,  kq:0,      kk:3793000,  hy:0,       hk:1029000, hp:0, tr:0, plan:6000000,  bon:0,okl:0,sht:0},
+  {id:'adelina',  group:'Менеджера',  name:'Аделина',  lv:1, kp:1049000, kq:0,      kk:1069000,  hy:0,       hk:0,       hp:0, tr:0, plan:3000000,  bon:0,okl:0,sht:0},
+  {id:'sara',     group:'Менеджера',  name:'Сара',     lv:1, kp:0,       kq:0,      kk:550000,   hy:0,       hk:0,       hp:0, tr:0, plan:3000000,  bon:0,okl:0,sht:0},
+  {id:'nurzhan',  group:'Менеджера',  name:'Нуржау',   lv:1, kp:0,       kq:0,      kk:1850000,  hy:0,       hk:0,       hp:0, tr:0, plan:3000000,  bon:0,okl:0,sht:0},
+  {id:'madina',   group:'Менеджера',  name:'Мадина',   lv:1, kp:359500,  kq:0,      kk:873500,   hy:0,       hk:1190000, hp:0, tr:0, plan:3000000,  bon:0,okl:0,sht:0},
+  {id:'nazerke',  group:'Менеджера',  name:'Назерке',  lv:1, kp:1369000, kq:0,      kk:810000,   hy:0,       hk:919000,  hp:0, tr:0, plan:3000000,  bon:0,okl:0,sht:0},
+  {id:'sayat',    group:'Менеджера',  name:'Саят',     lv:1, kp:10000,   kq:0,      kk:2418000,  hy:0,       hk:0,       hp:0, tr:0, plan:3000000,  bon:0,okl:0,sht:0},
+  {id:'shyngys',  group:'Менеджера',  name:'Шынгыс',   lv:1, kp:5000,    kq:0,      kk:0,        hy:0,       hk:709000,  hp:0, tr:0, plan:3000000,  bon:0,okl:0,sht:0},
+  {id:'almat',    group:'Менеджера',  name:'Алмат',    lv:1, kp:5000,    kq:0,      kk:2249000,  hy:0,       hk:0,       hp:0, tr:0, plan:3000000,  bon:0,okl:0,sht:0},
+  {id:'madiyar',  group:'Менеджера',  name:'Мадияр',   lv:1, kp:0,       kq:0,      kk:375000,   hy:0,       hk:0,       hp:0, tr:0, plan:3000000,  bon:0,okl:0,sht:0},
+  {id:'rasul',    group:'Менеджера',  name:'Расул',    lv:1, kp:0,       kq:519000, kk:529000,   hy:0,       hk:0,       hp:0, tr:0, plan:3000000,  bon:0,okl:0,sht:0},
+];
+const ZP_SPECIAL = [
+  {id:'vozvrat',name:'Возврат', isRed:true, kp:0,kq:0,kk:-1463679,hy:0,hk:0,hp:0,tr:0},
+  {id:'magzhan',name:'Магжан',  lv:1,       kp:0,kq:0,kk:0,       hy:0,hk:0,hp:0,tr:0, plan:0,bon:0,okl:0,sht:0},
+];
+const GROUPS = [{name:'Тимлиды',id:'tl'},{name:'Оформители',id:'of'},{name:'Менеджера',id:'mg'}];
+const GID = {Тимлиды:'tl',Оформители:'of',Менеджера:'mg'};
+
+/* commission rates */
+const COMM = {kp:.01,kq:.01,kk:.17,hy:.01,hk:.19,hp:.03,tr:0,cr:0};
+const T1F = ['kp','kq','kk','hy','hk','hp'];   /* T1 columns (gross) */
+const T2F = ['kp','kq','kk','hk','hp','tr'];   /* T2 columns (net, Halyk+Cash omitted) */
+
+function netV(f,v){ return Math.round((v||0)*(1-(COMM[f]||0))); }
+function t1Tot(m){ return T1F.reduce((a,f)=>a+(m[f]||0),0); }
+function t2Tot(m){ return T2F.reduce((a,f)=>a+netV(f,m[f]),0); }
+function planPct(m){ const t=t1Tot(m); return m.plan>0?t/m.plan*100:0; }
+
+/* МОП% lookup */
+const MOP = {
+  1:[[0,3],[50,4],[120,5]],
+  2:[[0,4],[50,5],[100,5],[110,5.25],[120,5.5],[130,5.75],[140,6],[150,6.25],[160,6.5],[170,6.75],[180,7],[190,7.25],[200,7.5]],
+  3:[[0,5],[50,6],[100,6],[110,6.5],[120,7],[130,7.5],[140,8],[150,8.5],[160,9]],
+  4:[[0,3],[50,4],[100,5],[110,6],[120,7],[130,8],[140,9]],
+};
+function getMop(lv,pp){
+  const pts=MOP[lv]||MOP[1];
+  if(pp<=pts[0][0]) return pts[0][1];
+  const last=pts[pts.length-1];
+  if(pp>=last[0]) return Math.min(last[1],10);
+  for(let i=0;i<pts.length-1;i++){
+    const[x0,y0]=pts[i],[x1,y1]=pts[i+1];
+    if(pp>=x0&&pp<=x1) return y0+(y1-y0)*(pp-x0)/(x1-x0);
+  }
+  return last[1];
+}
+function calcT2(m){
+  const pp=planPct(m), mop=getMop(m.lv,pp), t2=t2Tot(m);
+  const osnova=Math.round(t2*mop/100);
+  const itozp=(m.okl||0)+osnova+(m.bon||0)-(m.sht||0);
+  return{pp,mop,t2,osnova,itozp};
+}
+
+/* formatting */
+function fmtN(n){
+  if(!n&&n!==0) return '—'; if(n===0) return '—';
+  const s=Math.abs(Math.round(n)).toLocaleString('ru-RU').replace(/,/g,'\u00a0');
+  return(n<0?'−':'')+s;
+}
+function fmtP(p){ return p.toFixed(2).replace('.',',')+'%'; }
+function setTxt(id,v){ const e=document.getElementById(id); if(e) e.textContent=v; }
+
+/* ── T1 group header ── */
+function t1GH(rows,gname,gid){
+  const sf=f=>rows.reduce((a,r)=>a+(r[f]||0),0);
+  const kp=sf('kp'),kq=sf('kq'),kk=sf('kk'),hy=sf('hy'),hk=sf('hk'),hp=sf('hp');
+  const it=kp+kq+kk+hy+hk+hp, pl=sf('plan'), pp=pl>0?it/pl*100:0;
+  return `<tr class="zp-gh" id="t1gh-${gid}">
+    <td></td><td colspan="2"><b>${gname}</b></td>
+    <td class="r" id="t1gh-${gid}-kp">${fmtN(kp)}</td>
+    <td class="r" id="t1gh-${gid}-kq">${fmtN(kq)}</td>
+    <td class="r" id="t1gh-${gid}-kk">${fmtN(kk)}</td>
+    <td class="r" id="t1gh-${gid}-hy">${fmtN(hy)}</td>
+    <td class="r" id="t1gh-${gid}-hk">${fmtN(hk)}</td>
+    <td class="r" id="t1gh-${gid}-hp">${fmtN(hp)}</td>
+    <td class="r zb" id="t1gh-${gid}-it">${fmtN(it)}</td>
+    <td class="r" id="t1gh-${gid}-pl">${fmtN(pl)}</td>
+    <td class="r" id="t1gh-${gid}-pp">${fmtP(pp)}</td>
+  </tr>`;
+}
+function refreshT1Group(gname){
+  const gid=GID[gname], rows=ZP.filter(r=>r.group===gname);
+  const sf=f=>rows.reduce((a,r)=>a+(r[f]||0),0);
+  const kp=sf('kp'),kq=sf('kq'),kk=sf('kk'),hy=sf('hy'),hk=sf('hk'),hp=sf('hp');
+  const it=kp+kq+kk+hy+hk+hp, pl=sf('plan'), pp=pl>0?it/pl*100:0;
+  setTxt(`t1gh-${gid}-kp`,fmtN(kp)); setTxt(`t1gh-${gid}-kq`,fmtN(kq));
+  setTxt(`t1gh-${gid}-kk`,fmtN(kk)); setTxt(`t1gh-${gid}-hy`,fmtN(hy));
+  setTxt(`t1gh-${gid}-hk`,fmtN(hk)); setTxt(`t1gh-${gid}-hp`,fmtN(hp));
+  setTxt(`t1gh-${gid}-it`,fmtN(it)); setTxt(`t1gh-${gid}-pl`,fmtN(pl));
+  setTxt(`t1gh-${gid}-pp`,fmtP(pp));
+}
+
+/* ── T2 group header ── */
+function t2GH(rows,gname,gid){
+  const nf=f=>rows.reduce((a,r)=>a+netV(f,r[f]),0);
+  const kp=nf('kp'),kq=nf('kq'),kk=nf('kk'),hk=nf('hk'),hp=nf('hp'),tr=nf('tr');
+  const it=rows.reduce((a,r)=>a+t2Tot(r),0);
+  const bon=rows.reduce((a,r)=>a+(r.bon||0),0);
+  const okl=rows.reduce((a,r)=>a+(r.okl||0),0);
+  const sht=rows.reduce((a,r)=>a+(r.sht||0),0);
+  const osnova=rows.reduce((a,r)=>a+calcT2(r).osnova,0);
+  const itozp=rows.reduce((a,r)=>a+calcT2(r).itozp,0);
+  return `<tr class="zp-gh" id="t2gh-${gid}">
+    <td></td><td colspan="2"><b>${gname}</b></td>
+    <td class="r" id="t2gh-${gid}-kp">${fmtN(kp)}</td>
+    <td class="r" id="t2gh-${gid}-kq">${fmtN(kq)}</td>
+    <td class="r" id="t2gh-${gid}-kk">${fmtN(kk)}</td>
+    <td class="r" id="t2gh-${gid}-hk">${fmtN(hk)}</td>
+    <td class="r" id="t2gh-${gid}-hp">${fmtN(hp)}</td>
+    <td class="r" id="t2gh-${gid}-tr">${fmtN(tr)}</td>
+    <td class="r zb" id="t2gh-${gid}-it">${fmtN(it)}</td>
+    <td class="r" id="t2gh-${gid}-bon">${fmtN(bon)}</td>
+    <td class="r zm">3,00%</td>
+    <td class="r" id="t2gh-${gid}-okl">${fmtN(okl)}</td>
+    <td class="r" id="t2gh-${gid}-sht">${fmtN(sht)}</td>
+    <td class="r" id="t2gh-${gid}-osnova">${fmtN(osnova)}</td>
+    <td class="r zb" id="t2gh-${gid}-itozp">${fmtN(itozp)}</td>
+  </tr>`;
+}
+function refreshT2Group(gname){
+  const gid=GID[gname], rows=ZP.filter(r=>r.group===gname);
+  const nf=f=>rows.reduce((a,r)=>a+netV(f,r[f]),0);
+  const kp=nf('kp'),kq=nf('kq'),kk=nf('kk'),hk=nf('hk'),hp=nf('hp'),tr=nf('tr');
+  const it=rows.reduce((a,r)=>a+t2Tot(r),0);
+  const bon=rows.reduce((a,r)=>a+(r.bon||0),0);
+  const okl=rows.reduce((a,r)=>a+(r.okl||0),0);
+  const sht=rows.reduce((a,r)=>a+(r.sht||0),0);
+  const osnova=rows.reduce((a,r)=>a+calcT2(r).osnova,0);
+  const itozp=rows.reduce((a,r)=>a+calcT2(r).itozp,0);
+  setTxt(`t2gh-${gid}-kp`,fmtN(kp)); setTxt(`t2gh-${gid}-kq`,fmtN(kq));
+  setTxt(`t2gh-${gid}-kk`,fmtN(kk)); setTxt(`t2gh-${gid}-hk`,fmtN(hk));
+  setTxt(`t2gh-${gid}-hp`,fmtN(hp)); setTxt(`t2gh-${gid}-tr`,fmtN(tr));
+  setTxt(`t2gh-${gid}-it`,fmtN(it)); setTxt(`t2gh-${gid}-bon`,fmtN(bon));
+  setTxt(`t2gh-${gid}-okl`,fmtN(okl)); setTxt(`t2gh-${gid}-sht`,fmtN(sht));
+  setTxt(`t2gh-${gid}-osnova`,fmtN(osnova)); setTxt(`t2gh-${gid}-itozp`,fmtN(itozp));
+}
+
+/* ── Manager rows ── */
+function t1Row(m,n){
+  const it=t1Tot(m), pp=planPct(m);
+  const pay=T1F.map(f=>`<td class="r">${fmtN(m[f])}</td>`).join('');
+  return `<tr>
+    <td class="zm">${n}</td><td>${m.name}</td><td class="c zm">${m.lv}</td>
+    ${pay}
+    <td class="r zb" id="t1r-${m.id}-it">${fmtN(it)}</td>
+    <td class="r"><input class="zp-inp" type="number" data-tbl="t1" data-mid="${m.id}" data-field="plan" value="${m.plan||''}"></td>
+    <td class="r" id="t1r-${m.id}-pp">${fmtP(pp)}</td>
+  </tr>`;
+}
+function t2Row(m,n){
+  const c=calcT2(m);
+  const pay=T2F.map(f=>`<td class="r">${fmtN(netV(f,m[f]))}</td>`).join('');
+  return `<tr>
+    <td class="zm">${n}</td><td>${m.name}</td><td class="c zm">${m.lv}</td>
+    ${pay}
+    <td class="r zb" id="t2r-${m.id}-it">${fmtN(c.t2)}</td>
+    <td class="r"><input class="zp-inp" type="number" data-tbl="t2" data-mid="${m.id}" data-field="bon" placeholder="—"></td>
+    <td class="r" id="t2r-${m.id}-mop">${fmtP(c.mop)}</td>
+    <td class="r"><input class="zp-inp" type="number" data-tbl="t2" data-mid="${m.id}" data-field="okl" placeholder="—"></td>
+    <td class="r"><input class="zp-inp" type="number" data-tbl="t2" data-mid="${m.id}" data-field="sht" placeholder="—"></td>
+    <td class="r" id="t2r-${m.id}-osnova">${fmtN(c.osnova)}</td>
+    <td class="r zb" id="t2r-${m.id}-itozp">${fmtN(c.itozp)}</td>
+  </tr>`;
+}
+
+/* ── Special rows (Возврат / Магжан) ── */
+function t1Special(m,n){
+  if(m.isRed){
+    const it=T1F.reduce((a,f)=>a+(m[f]||0),0);
+    return `<tr class="zp-vozvrat">
+      <td class="zm">${n}</td><td>${m.name}</td><td></td>
+      ${T1F.map(f=>`<td class="r">${m[f]?fmtN(m[f]):'—'}</td>`).join('')}
+      <td class="r zb">${fmtN(it)}</td><td class="r">—</td><td class="r">—</td>
+    </tr>`;
+  }
+  return t1Row(m,n);
+}
+function t2Special(m,n){
+  if(m.isRed){
+    const t2kk=netV('kk',m.kk);
+    return `<tr class="zp-vozvrat">
+      <td class="zm">${n}</td><td>${m.name}</td><td></td>
+      <td class="r">—</td><td class="r">—</td><td class="r">${fmtN(t2kk)}</td>
+      <td class="r">—</td><td class="r">—</td><td class="r">—</td>
+      <td class="r zb">${fmtN(t2kk)}</td>
+      <td class="r">—</td><td class="r zm">—</td><td class="r">—</td><td class="r">—</td><td class="r">—</td><td class="r">—</td>
+    </tr>`;
+  }
+  return t2Row(m,n);
+}
+
+/* ── Initial render ── */
+function renderZP(){
+  let h1='', h2='', n=1;
+  for(const g of GROUPS){
+    const rows=ZP.filter(r=>r.group===g.name);
+    h1+=t1GH(rows,g.name,g.id);
+    h2+=t2GH(rows,g.name,g.id);
+    for(const m of rows){ h1+=t1Row(m,n); h2+=t2Row(m,n); n++; }
+  }
+  for(const m of ZP_SPECIAL){ h1+=t1Special(m,n); h2+=t2Special(m,n); n++; }
+  document.getElementById('t1-body').innerHTML=h1;
+  document.getElementById('t2-body').innerHTML=h2;
+}
+renderZP();
+
+/* ── Input handler ── */
+document.addEventListener('input', e=>{
+  const inp=e.target;
+  if(!inp.dataset.mid) return;
+  const mid=inp.dataset.mid, field=inp.dataset.field, tbl=inp.dataset.tbl;
+  const val=parseFloat(inp.value)||0;
+  const m=ZP.find(r=>r.id===mid)||ZP_SPECIAL.find(r=>r.id===mid);
+  if(!m) return;
+  m[field]=val;
+
+  if(tbl==='t1'&&field==='plan'){
+    /* update T1 planpct */
+    const pp=planPct(m);
+    setTxt(`t1r-${mid}-pp`, fmtP(pp));
+    if(m.group) refreshT1Group(m.group);
+    /* update T2 mop%, osnova, itozp */
+    const c=calcT2(m);
+    setTxt(`t2r-${mid}-mop`,    fmtP(c.mop));
+    setTxt(`t2r-${mid}-osnova`, fmtN(c.osnova));
+    setTxt(`t2r-${mid}-itozp`,  fmtN(c.itozp));
+    if(m.group) refreshT2Group(m.group);
+  } else if(tbl==='t2'){
+    const c=calcT2(m);
+    setTxt(`t2r-${mid}-mop`,    fmtP(c.mop));
+    setTxt(`t2r-${mid}-osnova`, fmtN(c.osnova));
+    setTxt(`t2r-${mid}-itozp`,  fmtN(c.itozp));
+    if(m.group) refreshT2Group(m.group);
+  }
+});
+</script>
+</body>
+</html>
